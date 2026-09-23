@@ -1,3 +1,5 @@
+pub mod util;
+
 use strum_macros::{EnumString, EnumIter, Display};
 use regex::Regex;
 
@@ -24,6 +26,7 @@ pub enum NuccBinaryType {
     Png,
     PrmLoad,
     SoundTestParam,
+    StageInfo,
     SpeakingLineParam,
     SupportCharaParam,
     Xml,
@@ -52,10 +55,11 @@ impl NuccBinaryType {
             NuccBinaryType::PlayerColorParam => { Regex::new(r"(PlayerColorParam\.bin)$").unwrap() },
             NuccBinaryType::Png => { Regex::new(r"(\.png)$").unwrap() },
             NuccBinaryType::PrmLoad => { Regex::new(r"(prm_load\.bin)$").unwrap() },
+            NuccBinaryType::StageInfo => Regex::new(r"(?i)(?:^|[\\/])StageInfo\.bin$").unwrap(),
             NuccBinaryType::SoundTestParam => { Regex::new(r"(SoundTestParam\.bin)$").unwrap() },
             NuccBinaryType::SpeakingLineParam => { Regex::new(r"(SpeakingLineParam\.bin)$").unwrap() },
             NuccBinaryType::SupportCharaParam => { Regex::new(r"(SupportCharaParam\.bin)$").unwrap() },
-            NuccBinaryType::Xml => { Regex::new(r"(\.xml)$").unwrap() }
+            NuccBinaryType::Xml => { Regex::new(r"(?i)(\.xml|(?:^|[\\/])extra(?:Character|Stage)SelectParam\.bin)$").unwrap() }
         }
     }
 }
@@ -66,6 +70,19 @@ mod tests {
     use std::path::Path;
     use xfbin::read_xfbin;
     use super::NuccBinaryType;
+
+    #[test]
+    fn extra_selection_parameters_are_xml() {
+        let pattern = NuccBinaryType::Xml.patterns();
+        for path in ["data/ui/btlsel/csel/extraCharacterSelectParam.bin",
+                     r"data\ui\btlsel\ssel\extraStageSelectParam.bin",
+                     "extraCharacterSelectParam.bin", "EXTRASTAGESELECTPARAM.BIN", "info.xml"] {
+            assert!(pattern.is_match(path), "{}", path);
+        }
+        for path in ["characode.bin", "duelPlayerParam.bin", "notextraCharacterSelectParam.bin", "extraCharacterSelectParam.bin.bak"] {
+            assert!(!pattern.is_match(path), "{}", path);
+        }
+    }
     
     /*use super::nucc_binary::NuccBinaryParsed;
 

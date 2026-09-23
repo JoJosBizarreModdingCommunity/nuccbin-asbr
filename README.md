@@ -8,6 +8,38 @@ A tool to serialize/deserialize several nuccChunkBinary .xfbin's from JoJo's Biz
 - Apply your changes to the .xfbin file by dragging and dropping the newly created folder onto nuccbin-asbr.exe.
 
 ## Formats
+
+### StageInfo (ASBR version 1003)
+
+Drop `StageInfo.bin.xfbin` onto the tool to export `StageInfo.bin/stageInfo.json`.
+Edit the JSON, then drop the `StageInfo.bin` folder onto the tool to rebuild the
+original XFBIN beside it. Back up that XFBIN first.
+
+The `stages` list contains each stage's `name`, `files`, and `objects`. Objects
+expose `object_path`, `object_name`, `position_path`, and `position_name`.
+To add a stage, duplicate a complete stage entry, give it a unique `STAGE_...`
+name (uppercase letters, digits and underscores), and update its resource paths
+and object names. Counts and relative pointers are rebuilt automatically, with
+separate file/object arrays for every stage as required by the native loader.
+
+Keep `version` at 1003. Reserved and unknown fields are preserved as hexadecimal
+strings: `reserved_0c_0f` and `reserved_1c_1f` are 4 bytes each, `raw_28_af` is
+136 bytes, and each object's `raw_20_37` is 24 bytes. Copy these unchanged from
+a suitable donor unless you know the field you are changing. Names and paths
+must be ASCII. Unsupported versions, malformed pointers, duplicate stage
+names/hash collisions, and incorrect raw-field lengths are rejected.
+
+This edits stage definitions; it does not generate stage meshes, collision,
+textures or audio. A new selectable stage also needs an ExtraStageSlots XML
+entry referencing the same stage name. Unchanged data round-trips semantically;
+pointer placement and padding can differ from the original binary.
+
+### Extra selection XML parameters
+
+`extraCharacterSelectParam.bin.xfbin` and `extraStageSelectParam.bin.xfbin` now export their XML even though their internal paths end in `.bin`. Drop the XFBIN onto the tool, edit the `.xml` in the sibling `.bin` folder, then drop that folder onto the tool to update the original XFBIN. Keep the original XFBIN beside the folder; it supplies the container metadata.
+
+Exports are plain UTF-8 XML without a trailing NUL. Repacking preserves the original payload's NUL termination. XML comments and unknown attributes remain intact. Unpack output is created beside the input XFBIN regardless of the working directory.
+
 nuccbin supports a number of in game nuccChunkBinary param / bin formats:
 | File | Serialize | Deserialize | Extension |
 | --- | --- | --- | --- |

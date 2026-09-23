@@ -49,8 +49,8 @@ fn unpack(args: Args) {
     let xfbin = read_xfbin(&args.filepath).unwrap();
 
     // Create a directory with the name of the xfbin to store the serialized binary chunks
-    let directory = Path::new(&args.filename);
-    create_dir_all(directory).unwrap();
+    let directory = Path::new(&args.directory).join(&args.filename);
+    create_dir_all(&directory).unwrap();
     
    
     for chunk in &xfbin.get_chunks_by_type(NuccChunkType::NuccChunkBinary) {
@@ -62,7 +62,12 @@ fn unpack(args: Args) {
             let nucc_binary_parsed: Box<dyn NuccBinaryParsed> = reader.into();
             let ext = nucc_binary_parsed.extension();
 
-            fs::write(directory.join(format!("{}{}", &nucc_binary.struct_info.chunk_name, ext)), nucc_binary_parsed.serialize()).unwrap();
+            let mut serialized = nucc_binary_parsed.serialize();
+            if nucc_binary_type == NuccBinaryType::Xml {
+                // Export ordinary editable XML; retain the original terminator on repack.
+                while serialized.last() == Some(&0) { serialized.pop(); }
+            }
+            fs::write(directory.join(format!("{}{}", &nucc_binary.struct_info.chunk_name, ext)), serialized).unwrap();
 
         }
     }
@@ -105,7 +110,12 @@ fn repack(args: Args) {
                 let mut nucc_binary = nucc_binary.clone();
                 
                 nucc_binary.struct_info = chunk_info;
+                let trailing_nuls = nucc_binary.data.iter().rev().take_while(|&&b| b == 0).count();
                 nucc_binary.data = NuccBinaryParsedWriter(deserializer.into()).into();
+                if nucc_binary_type == NuccBinaryType::Xml && trailing_nuls > 0 {
+                    while nucc_binary.data.last() == Some(&0) { nucc_binary.data.pop(); }
+                    nucc_binary.data.resize(nucc_binary.data.len() + trailing_nuls, 0);
+                }
 
                 nucc_binaries.push(nucc_binary);
             }
@@ -118,8 +128,10 @@ fn repack(args: Args) {
     for n in nucc_binaries {
         for page in &mut xfbin.pages {
             for chunk in &mut page.structs {
-                if n.struct_info == chunk.downcast_mut::<NuccBinary>().unwrap().struct_info  {
-                    chunk.downcast_mut::<NuccBinary>().unwrap().data = n.data.clone();
+                if let Some(binary) = chunk.downcast_mut::<NuccBinary>() {
+                    if n.struct_info == binary.struct_info {
+                        binary.data = n.data.clone();
+                    }
                 }
             }
         }

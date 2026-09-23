@@ -1,3 +1,5 @@
+mod stage_info;
+pub use stage_info::StageInfo;
 mod anm_offset;
 mod characode;
 mod command_list_param;
@@ -123,6 +125,7 @@ impl From<NuccBinaryParsedReader<'_>> for Box<dyn NuccBinaryParsed> {
                 Box::new(prm_load.read_le::<PrmLoad>().unwrap())
             }, 
 
+            NuccBinaryType::StageInfo => Box::new(StageInfo::from(data)),
             NuccBinaryType::SoundTestParam => Box::new(SoundTestParam::from(&data[..])),
             NuccBinaryType::SpeakingLineParam => Box::new(SpeakingLineParam::from(&data[..])),
             
@@ -201,6 +204,7 @@ impl From<NuccBinaryParsedWriter> for Vec<u8> {
                 prm_load.into_inner()
             },
 
+            NuccBinaryType::StageInfo => (*boxed.downcast::<StageInfo>().ok().unwrap()).into(),
             NuccBinaryType::SoundTestParam => { (*boxed.downcast::<SoundTestParam>().ok().unwrap()).into() },
             NuccBinaryType::SpeakingLineParam => { (*boxed.downcast::<SpeakingLineParam>().ok().unwrap()).into() },
             NuccBinaryType::SupportCharaParam => { (*boxed.downcast::<SupportCharaParam>().ok().unwrap()).into() },
@@ -245,6 +249,7 @@ impl From<NuccBinaryParsedDeserializer> for Box<dyn NuccBinaryParsed> {
             NuccBinaryType::PlayerColorParam => Box::new(PlayerColorParam::deserialize(&data)),
             NuccBinaryType::Png => Box::new(Png::deserialize(&data)),
             NuccBinaryType::PrmLoad => Box::new(PrmLoad::deserialize(&data)),
+            NuccBinaryType::StageInfo => Box::new(StageInfo::deserialize(&data)),
             NuccBinaryType::SoundTestParam => Box::new(SoundTestParam::deserialize(&data)),
             NuccBinaryType::SpeakingLineParam => Box::new(SpeakingLineParam::deserialize(&data)),
             NuccBinaryType::SupportCharaParam => Box::new(SupportCharaParam::deserialize(&data)),
