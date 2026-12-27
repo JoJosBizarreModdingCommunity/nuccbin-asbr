@@ -94,6 +94,14 @@ fn repack(args: Args) {
     }
 
     let mut chunks = xfbin.get_chunks_by_type(NuccChunkType::NuccChunkBinary);
+    let existing: std::collections::HashSet<String> = chunks.iter()
+        .map(|c| c.downcast_ref::<NuccBinary>().unwrap().struct_info.chunk_name.clone())
+        .collect();
+    // A duelPlayerParam chunk to copy when the folder holds a new character.
+    let duel_template = chunks.iter()
+        .map(|c| c.downcast_ref::<NuccBinary>().unwrap())
+        .find(|b| find_nucc_binary_type(&b.struct_info.filepath) == Some(NuccBinaryType::DuelPlayerParam))
+        .cloned();
 
     let mut nucc_binaries = Vec::new(); // The updated chunks that will replace the old chunks in the xfbin
 
@@ -140,6 +148,30 @@ fn repack(args: Args) {
 
     
     
+    // New characters: files named <code>prm_bas.json with no chunk yet get a
+    // chunk of their own, in a page like the existing ones.
+    if let Some(template) = duel_template {
+        let mut added: Vec<(&String, &String)> = filepath_map.iter()
+            .filter(|(name, path)| !existing.contains(*name) && path.ends_with(".json")
+                && find_nucc_binary_type(&format!("{}.bin", name)) == Some(NuccBinaryType::DuelPlayerParam))
+            .collect();
+        added.sort();
+        for (chunk_name, filepath) in added {
+            let deserializer = NuccBinaryParsedDeserializer(NuccBinaryType::DuelPlayerParam, fs::read(filepath).unwrap());
+            let mut binary = template.clone();
+            let folder = template.struct_info.filepath.rsplit_once('/').map(|(dir, _)| format!("{}/", dir)).unwrap_or_default();
+            binary.struct_info.chunk_name = chunk_name.clone();
+            binary.struct_info.filepath = format!("{}{}.bin", folder, chunk_name);
+            binary.data = NuccBinaryParsedWriter(deserializer.into()).into();
+            xfbin.pages.push(xfbin::xfbin::XfbinPage {
+                structs: vec![Box::new(binary)],
+                struct_infos: Vec::new(),
+                struct_references: Vec::new(),
+            });
+            println!("Added new chunk: {}", chunk_name);
+        }
+    }
+
     write_xfbin(xfbin, &xfbin_filepath.as_path()).unwrap();
 }
 

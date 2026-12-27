@@ -8,6 +8,7 @@ mod customize_default_param;
 mod dds;
 mod dictionary_param;
 mod dlc_info_param;
+mod duel_player_param;
 mod effectprm;
 mod ev;
 mod fcv;
@@ -40,6 +41,7 @@ pub use custom_card_param::CustomCardParam;
 pub use dds::Dds;
 pub use dictionary_param::DictionaryParam;
 pub use dlc_info_param::DlcInfoParam;
+pub use duel_player_param::DuelPlayerParam;
 pub use ev::Ev;
 pub use fcv::Fcv;
 pub use effectprm::EffectPrm;
@@ -92,6 +94,7 @@ impl From<NuccBinaryParsedReader<'_>> for Box<dyn NuccBinaryParsed> {
             NuccBinaryType::Dds => Box::new(Dds::from(&data[..])),
             NuccBinaryType::DictionaryParam => Box::new(DictionaryParam::from(&data[..])),
             NuccBinaryType::DlcInfoParam => Box::new(DlcInfoParam::from(&data[..])),
+            NuccBinaryType::DuelPlayerParam => Box::new(DuelPlayerParam::from(&data[..])),
             NuccBinaryType::EffectPrm => {
                 let mut effect_prm = Cursor::new(data);
                 Box::new(effect_prm.read_le::<EffectPrm>().unwrap())
@@ -165,6 +168,7 @@ impl From<NuccBinaryParsedWriter> for Vec<u8> {
             NuccBinaryType::Dds => { (*boxed.downcast::<Dds>().ok().unwrap()).into() },
             NuccBinaryType::DictionaryParam => { (*boxed.downcast::<DictionaryParam>().ok().unwrap()).into() },
             NuccBinaryType::DlcInfoParam => { (*boxed.downcast::<DlcInfoParam>().ok().unwrap()).into() },
+            NuccBinaryType::DuelPlayerParam => { (*boxed.downcast::<DuelPlayerParam>().ok().unwrap()).into() },
 
             NuccBinaryType::EffectPrm => {
                 let mut effect_prm = Cursor::new(Vec::new());
@@ -238,6 +242,7 @@ impl From<NuccBinaryParsedDeserializer> for Box<dyn NuccBinaryParsed> {
             NuccBinaryType::Dds => Box::new(Dds::deserialize(&data)),
             NuccBinaryType::DictionaryParam => Box::new(DictionaryParam::deserialize(&data)),
             NuccBinaryType::DlcInfoParam => Box::new(DlcInfoParam::deserialize(&data)),
+            NuccBinaryType::DuelPlayerParam => Box::new(DuelPlayerParam::deserialize(&data)),
             NuccBinaryType::EffectPrm => Box::new(EffectPrm::deserialize(&data)),
             NuccBinaryType::Ev => Box::new(Ev::deserialize(&data)),
             NuccBinaryType::Fcv => Box::new(Fcv::deserialize(&data)),

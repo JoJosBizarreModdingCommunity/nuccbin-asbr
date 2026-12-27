@@ -40,6 +40,10 @@ pointer placement and padding can differ from the original binary.
 
 Exports are plain UTF-8 XML without a trailing NUL. Repacking preserves the original payload's NUL termination. XML comments and unknown attributes remain intact. Unpack output is created beside the input XFBIN regardless of the working directory.
 
+### duelPlayerParam
+
+`duelPlayerParam.xfbin` holds one `<code>prm_bas` chunk per character. Unpacking writes one JSON file per character (`1jnt01prm_bas.json`, ...). To add a character, copy an existing JSON file to `<newcode>prm_bas.json`, change `code` (and `motion_code` / `costume_models` / `companion_code` as needed) and give it two unused registration keys; repacking adds a chunk for every new file. Fields named `unk_XXX` are not identified yet and are named by their offset in the record.
+
 nuccbin supports a number of in game nuccChunkBinary param / bin formats:
 | File | Serialize | Deserialize | Extension |
 | --- | --- | --- | --- |
@@ -52,6 +56,7 @@ nuccbin supports a number of in game nuccChunkBinary param / bin formats:
 | [dds](https://github.com/JoJosBizarreModdingCommunity/nuccbin-asbr/blob/main/src/nucc_binary/dds.rs) | ✔️ | ✔️ |  `dds` |
 | [DictionaryParam](https://github.com/JoJosBizarreModdingCommunity/nuccbin-asbr/blob/main/src/nucc_binary/dictionary_param.rs) | ✔️ | ✔️ |  `dds` |
 | [DlcInfoParam](https://github.com/JoJosBizarreModdingCommunity/nuccbin-asbr/blob/main/src/nucc_binary/dlc_info_param.rs) | ✔️ | ✔️ | `json` |
+| [duelPlayerParam](https://github.com/JoJosBizarreModdingCommunity/nuccbin-asbr/blob/main/src/nucc_binary/duel_player_param.rs) | ✔️ | ✔️ | `json` |
 | [effectprm](https://github.com/JoJosBizarreModdingCommunity/nuccbin-asbr/blob/main/src/nucc_binary/effectprm.rs) | ✔️ | ✔️ | `json` | 
 | [ev](https://github.com/JoJosBizarreModdingCommunity/nuccbin-asbr/blob/main/src/nucc_binary/ev.rs) | ✔️ | ✔️ | `json` | 
 | [lua](https://github.com/JoJosBizarreModdingCommunity/nuccbin-asbr/blob/main/src/nucc_binary/lua.rs) | ✔️ | ✔️ | `lua` | 
