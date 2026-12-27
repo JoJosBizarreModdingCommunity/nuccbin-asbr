@@ -183,7 +183,7 @@ impl From<NuccBinaryParsedWriter> for Vec<u8> {
 
             NuccBinaryType::Gion => {
                 let mut gion = Cursor::new(Vec::new());
-                gion.write_le(&*boxed.downcast::<Characode>().ok().unwrap()).unwrap();
+                gion.write_le(&*boxed.downcast::<Gion>().ok().unwrap()).unwrap();
                 gion.into_inner()
             },
 
